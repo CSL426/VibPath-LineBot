@@ -54,7 +54,11 @@ fi
 
 # Check if required environment variables are set
 echo -e "${YELLOW}📋 Checking required environment variables...${NC}"
-REQUIRED_VARS=("ChannelSecret" "ChannelAccessToken" "GOOGLE_API_KEY" "ANTHROPIC_API_KEY" "ADMIN_API_TOKEN")
+REQUIRED_VARS=("ChannelSecret" "ChannelAccessToken" "GOOGLE_API_KEY" "ADMIN_API_TOKEN")
+# Workload Identity Federation replaces the Anthropic key when its rule and organization are set
+if [ -z "$ANTHROPIC_FEDERATION_RULE_ID" ] || [ -z "$ANTHROPIC_ORGANIZATION_ID" ]; then
+    REQUIRED_VARS+=("ANTHROPIC_API_KEY")
+fi
 for var in "${REQUIRED_VARS[@]}"; do
     if [ -z "${!var}" ]; then
         echo -e "${RED}❌ $var is not set${NC}"
@@ -123,6 +127,10 @@ gcloud run deploy "$SERVICE_NAME" \
     --set-env-vars="ADMIN_API_TOKEN=${ADMIN_API_TOKEN}" \
     --set-env-vars="ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}" \
     --set-env-vars="ANTHROPIC_WORKSPACE_ID=${ANTHROPIC_WORKSPACE_ID}" \
+    --set-env-vars="ANTHROPIC_FEDERATION_RULE_ID=${ANTHROPIC_FEDERATION_RULE_ID}" \
+    --set-env-vars="ANTHROPIC_ORGANIZATION_ID=${ANTHROPIC_ORGANIZATION_ID}" \
+    --set-env-vars="ANTHROPIC_SERVICE_ACCOUNT_ID=${ANTHROPIC_SERVICE_ACCOUNT_ID}" \
+    --set-env-vars="CLAUDE_GCP_SERVICE_ACCOUNT=${CLAUDE_GCP_SERVICE_ACCOUNT}" \
     "${DECISION_ENV_ARGS[@]}"
 
 # Get the service URL

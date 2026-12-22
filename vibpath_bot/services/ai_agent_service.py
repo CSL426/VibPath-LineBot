@@ -14,6 +14,7 @@ from google.adk.sessions import InMemorySessionService
 from google.adk.runners import Runner
 from google.genai import types
 from opencc import OpenCC
+from vibpath_bot.services.claude_auth import workload_identity_credentials
 from vibpath_bot.tools.ai_tools import show_company_introduction, show_product_catalog, show_service_menu, show_product_details, show_detection_apps, show_manual_download
 from vibpath_bot.config.agent_prompts import get_agent_instruction
 from vibpath_bot.config.env_config import settings
@@ -90,13 +91,18 @@ def _build_model():
     if not ai_model.startswith("claude"):
         return ai_model, None
 
-    workspace_id = os.getenv("ANTHROPIC_WORKSPACE_ID")
-    client = AsyncAnthropic(
-        api_key=os.getenv("ANTHROPIC_API_KEY"),
-        default_headers={"anthropic-workspace-id": workspace_id} if workspace_id else None,
-        timeout=30.0,
-        max_retries=1,
-    )
+    credentials = workload_identity_credentials()
+    if credentials is not None:
+        # A federation token is already bound to a workspace: no workspace header.
+        client = AsyncAnthropic(credentials=credentials, timeout=30.0, max_retries=1)
+    else:
+        workspace_id = os.getenv("ANTHROPIC_WORKSPACE_ID")
+        client = AsyncAnthropic(
+            api_key=os.getenv("ANTHROPIC_API_KEY"),
+            default_headers={"anthropic-workspace-id": workspace_id} if workspace_id else None,
+            timeout=30.0,
+            max_retries=1,
+        )
     return (
         AnthropicLlm(model=ai_model, max_tokens=2048, client=client),
         AnthropicGenerateContentConfig(effort="low"),

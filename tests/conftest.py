@@ -16,4 +16,6 @@ os.environ.update({
     "MONGODB_CLUSTER": "",
     "DECISION_API_URL": "",
     "ADMIN_API_TOKEN": "test-admin-token",
+    "ANTHROPIC_FEDERATION_RULE_ID": "",
+    "ANTHROPIC_ORGANIZATION_ID": "",
 })
