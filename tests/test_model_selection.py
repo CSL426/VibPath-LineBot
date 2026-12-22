@@ -20,6 +20,23 @@ def test_claude_model_uses_anthropic_client_with_workspace_header(monkeypatch):
     assert config.effort == "low"
 
 
+def test_federation_replaces_the_key_and_drops_the_workspace_header(monkeypatch):
+    from anthropic import WorkloadIdentityCredentials
+
+    monkeypatch.setenv("AI_MODEL", "claude-haiku-5-5")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    monkeypatch.setenv("ANTHROPIC_WORKSPACE_ID", "wrkspc_test")
+    monkeypatch.setenv("ANTHROPIC_FEDERATION_RULE_ID", "fdrl_test")
+    monkeypatch.setenv("ANTHROPIC_ORGANIZATION_ID", "org-test")
+
+    model, _ = service._build_model()
+
+    assert isinstance(model.client.credentials, WorkloadIdentityCredentials)
+    assert model.client.api_key is None
+    assert "anthropic-workspace-id" not in model.client.default_headers
+    assert model.client.max_retries == 1
+
+
 def test_other_models_pass_through_to_gemini(monkeypatch):
     monkeypatch.setenv("AI_MODEL", "gemini-3.5-flash-lite")
     assert service._build_model() == ("gemini-3.5-flash-lite", None)
