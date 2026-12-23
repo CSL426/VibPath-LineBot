@@ -41,12 +41,13 @@ jobs:
           region: ${{ env.REGION }}
           project_id: ${{ env.PROJECT_ID }}
           source: .
+          # 對話 session 存在記憶體（InMemorySessionService），多台會接不上上下文
           flags: >-
             --allow-unauthenticated
             --port=8080
             --memory=1Gi
             --cpu=1
-            --max-instances=10
+            --max-instances=1
           env_vars: |
             ChannelSecret=${{ secrets.CHANNEL_SECRET }}
             ChannelAccessToken=${{ secrets.CHANNEL_ACCESS_TOKEN }}

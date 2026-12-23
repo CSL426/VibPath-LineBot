@@ -107,7 +107,7 @@ gcloud run deploy "$SERVICE_NAME" \
     --port=8080 \
     --memory=1Gi \
     --cpu=1 \
-    --max-instances=10 \
+    --max-instances=1 \
     --set-env-vars="ChannelSecret=${ChannelSecret}" \
     --set-env-vars="ChannelAccessToken=${ChannelAccessToken}" \
     --set-env-vars="GOOGLE_API_KEY=${GOOGLE_API_KEY}" \
