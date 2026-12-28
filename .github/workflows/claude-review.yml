@@ -1,0 +1,15 @@
+name: Claude Review
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+
+jobs:
+  review:
+    uses: CSL426/pr-review/.github/workflows/review.yml@main
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    with:
+      about: 商品介紹與客服的 LINE Bot（Python、Cloud Run），客人直接跟它對話。最怕回錯商品資訊、漏回或重複回訊息、管理員功能被一般人使用，以及金鑰外洩。
